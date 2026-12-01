@@ -4,8 +4,6 @@ export type PizzaSize = "Küçük" | "Orta" | "Büyük";
 
 export type PizzaThickness = "İnce" | "Orta" | "Kalın";
 
-export type ValidatableField = "isim" | "malzeme";
-
 export interface OrderFormData {
   boyut: PizzaSize;
   kalinlik: PizzaThickness;
@@ -21,5 +19,4 @@ export interface OrderFormProps {
 
 export interface OrderFormErrors {
   isim: boolean;
-  malzeme: boolean;
 }

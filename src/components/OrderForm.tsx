@@ -1,8 +1,7 @@
-import { validateField } from "../validators/orderValidator";
+import { validateName, validateIngredients } from "../validators/orderValidator";
 import { useState } from "react";
 import type { MouseEvent, ChangeEvent, FormEvent } from "react";
-import type { Ingredient } from "../types/ingredient";
-import type { OrderFormData, OrderFormProps, ValidatableField, OrderFormErrors, PizzaSize, PizzaThickness } from "../types/orderForm";
+import type { OrderFormData, OrderFormProps, OrderFormErrors, PizzaSize, PizzaThickness } from "../types/orderForm";
 import { ingredientList, pizzaSizes, errorMessages } from "../constants/orderForm";
 import { calculateIngredientPrice, calculateTotalPrice } from "../utils/orderPrice";
 import { Input, FormFeedback } from "reactstrap";
@@ -26,17 +25,20 @@ const formData: OrderFormData = {
 
 export default function OrderForm({ onSubmit }: OrderFormProps) {
   const [form, setForm] = useState<OrderFormData>(formData);
-  const [errors, setErrors] = useState<OrderFormErrors>({
-    isim: false,
-    malzeme: true,
-  });
+  const [errors, setErrors] = useState<OrderFormErrors>({ isim: false });
+
+  const areIngredientsValid = validateIngredients(form.malzeme);
 
   const handleQuantityChange = (event: MouseEvent<HTMLButtonElement>) => {
     const { id } = event.currentTarget;
 
-    const value = id === "increase" ? form.adet + 1 : form.adet > 1 ? form.adet - 1 : 1;
-
-    setForm({ ...form, adet: value });
+    setForm((prevForm) => ({
+      ...prevForm,
+      adet:
+        id === "increase"
+          ? prevForm.adet + 1
+          : Math.max(1, prevForm.adet - 1),
+    }));
   }
 
   const handleIngredientChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -48,52 +50,54 @@ export default function OrderForm({ onSubmit }: OrderFormProps) {
 
     if (!ingredient) return;
 
-    const selectedIngredients = checked
-      ? [...form.malzeme, { ...ingredient, isChecked: true }]
-      : form.malzeme.filter((item) => item.malzeme !== value);
+    setForm((prevForm) => {
+      const selectedIngredients = checked
+        ? [...prevForm.malzeme, { ...ingredient, isChecked: true }]
+        : prevForm.malzeme.filter(
+          (item) => item.malzeme !== value
+        );
 
-    setForm({
-      ...form,
-      malzeme: selectedIngredients,
+      return {
+        ...prevForm,
+        malzeme: selectedIngredients,
+      };
     });
-
-    handleValidation("malzeme", selectedIngredients);
   };
 
   const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = event.target;
 
     if (name === "boyut" && isPizzaSize(value)) {
-      setForm({ ...form, boyut: value });
+      setForm((prevForm) => ({ ...prevForm, boyut: value }));
       return;
     }
 
     if (name === "kalinlik" && isPizzaThickness(value)) {
-      setForm({ ...form, kalinlik: value });
+      setForm((prevForm) => ({ ...prevForm, kalinlik: value }));
       return;
     }
 
     if (name === "isim") {
-      setForm({ ...form, isim: value });
-      handleValidation(name, value);
+      setForm((prevForm) => ({ ...prevForm, isim: value }));
+      handleValidation(value);
       return;
     }
 
     if (name === "not") {
-      setForm({ ...form, not: value });
+      setForm((prevForm) => ({ ...prevForm, not: value }));
     }
   };
 
-  const handleValidation = (name: ValidatableField, value: string | Ingredient[]) => {
-    const isValid = validateField(name, value);
+  const handleValidation = (value: string) => {
+    const isValid = validateName(value);
 
     setErrors((prevErrors) => ({
       ...prevErrors,
-      [name]: isValid,
+      isim: isValid,
     }));
   };
 
-  const isValid = Object.values(errors).every(Boolean);
+  const isValid = errors.isim && areIngredientsValid;
 
   const ingredientPrice = calculateIngredientPrice(form.malzeme);
 
@@ -205,7 +209,7 @@ export default function OrderForm({ onSubmit }: OrderFormProps) {
                 })}
               </div>
 
-              {errors.malzeme === false && (
+              {!areIngredientsValid === false && (
                 <div
                   className="alert alert-danger"
                   role="alert"
