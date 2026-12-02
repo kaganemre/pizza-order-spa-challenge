@@ -5,6 +5,7 @@ import type { OrderFormData, OrderFormProps, OrderFormErrors, PizzaSize, PizzaTh
 import { ingredientList, pizzaSizes, errorMessages } from "../constants/orderForm";
 import { calculateIngredientPrice, calculateTotalPrice } from "../utils/orderPrice";
 import { Input, FormFeedback } from "reactstrap";
+import OrderSummary from "./OrderSummary";
 
 const isPizzaSize = (value: string): value is PizzaSize => {
   return value === "Küçük" || value === "Orta" || value === "Büyük";
@@ -249,31 +250,9 @@ export default function OrderForm({ onSubmit }: OrderFormProps) {
                 className="d-flex order-container"
                 style={{ width: "530px", height: "190px" }}
               >
-                <div
-                  className="card order-summary"
-                  style={{ width: "22rem", order: "2", height: "190px" }}
-                >
-                  <div className=" w-100">
-                    <div className="pd-4">
-                      <p className="f-weight">Sipariş Toplamı</p>
-
-                      <div className="d-flex mb-2">
-                        <span className="me-5 pr-50">Seçimler</span>
-                        <span>
-                          {ingredientPrice}
-                          &#8378;
-                        </span>
-                      </div>
-                      <div className="d-flex f-weight">
-                        <span className="me-5 red-special pr-60">Toplam</span>
-                        <span className="red-special">
-                          {totalPrice}
-                          &#8378;
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <OrderSummary ingredientPrice={ingredientPrice}
+                  totalPrice={totalPrice}
+                />
                 <div
                   className="d-flex me-2 order-count"
                   style={{
